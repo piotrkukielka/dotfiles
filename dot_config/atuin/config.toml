@@ -1,0 +1,10 @@
+# Only non-default settings. Full reference: https://docs.atuin.sh/configuration/config/
+enter_accept = true
+search_mode = "daemon-fuzzy"
+
+[sync]
+records = true
+
+[daemon]
+enabled = true
+autostart = true
