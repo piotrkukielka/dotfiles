@@ -47,13 +47,6 @@ floating_modifier $mod
 # start a terminal
 bindsym $mod+Return exec alacritty
 
-# Handy: click, dictate, click again. Ctrl+Space types into the focused window.
-bindsym Control+space exec --no-startup-id sh -c 'exec "$HOME/.local/bin/handy-dictate" focus'
-# Same toggle, transcript goes to the Herdr orchestrator. Win is $mod.
-bindsym $mod+o exec --no-startup-id sh -c 'exec "$HOME/.local/bin/handy-dictate" orchestrator'
-exec --no-startup-id handy --start-hidden
-exec --no-startup-id sh -c 'exec "$HOME/.local/bin/handy-record-notify"'
-
 # kill focused window
 bindsym $mod+Shift+q kill
 
@@ -232,7 +225,8 @@ focus_follows_mouse no
 mouse_warping none
 
 # TODO
-exec sh -c 'exec feh --bg-scale "$HOME/private/wallpapers/ufo58e8yd46a1.jpg"'
+# Restores the last wallpaper set with `feh --bg-scale <file>` (feh writes ~/.fehbg).
+exec --no-startup-id sh -c '[ -x "$HOME/.fehbg" ] && exec "$HOME/.fehbg"'
 exec_always --no-startup-id sh -c 'exec "$HOME/.config/polybar/polybar.sh"'
 # TODO
 exec --no-startup-id cbatticon 

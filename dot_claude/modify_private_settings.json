@@ -1,0 +1,7 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Only sets attribution; plugins, hooks etc. stay as each machine has them. */ -}}
+{{- $s := dict -}}
+{{- if .chezmoi.stdin -}}{{- $s = fromJson .chezmoi.stdin -}}{{- end -}}
+{{- $s = setValueAtPath "attribution.commit" "" $s -}}
+{{- $s = setValueAtPath "attribution.pr" "" $s -}}
+{{ toPrettyJson "  " $s }}
