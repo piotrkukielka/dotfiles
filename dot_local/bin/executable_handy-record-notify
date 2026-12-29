@@ -1,0 +1,34 @@
+#!/bin/sh
+# ponytail: follows Handy's debug log; if log_level is raised above debug these lines disappear
+log="${XDG_DATA_HOME:-$HOME/.local/share}/com.pais.handy/logs/handy.log"
+lock="${XDG_RUNTIME_DIR:-/tmp}/handy-record-notify.lock"
+idfile="${XDG_RUNTIME_DIR:-/tmp}/handy-recording-notification-id"
+mkdir -p "$(dirname "$log")"
+touch "$log"
+exec 9>"$lock"
+flock -n 9 || exit 0
+
+close_note() {
+  [ -f "$idfile" ] || return 0
+  id=$(cat "$idfile")
+  rm -f "$idfile"
+  [ -n "$id" ] || return 0
+  gdbus call --session \
+    --dest org.freedesktop.Notifications \
+    --object-path /org/freedesktop/Notifications \
+    --method org.freedesktop.Notifications.CloseNotification "$id" \
+    >/dev/null 2>&1 || true
+}
+
+show_note() {
+  close_note
+  id=$(notify-send -p -a Handy -t 0 "Dyktowanie") || return 0
+  printf '%s' "$id" > "$idfile"
+}
+
+tail -n 0 -F "$log" | while IFS= read -r line; do
+  case "$line" in
+    *"TranscribeAction::start called"*) show_note ;;
+    *"TranscribeAction::stop called"*) close_note ;;
+  esac
+done

@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Toggle Handy recording and choose where the transcript is pasted."""
+
+import os
+import subprocess
+import sys
+import time
+
+TARGETS = {"focus", "orchestrator"}
+
+
+def handy_running():
+    return subprocess.run(["pgrep", "-x", "handy"], capture_output=True).returncode == 0
+
+
+def main():
+    if len(sys.argv) != 2 or sys.argv[1] not in TARGETS:
+        print("usage: handy-dictate focus|orchestrator", file=sys.stderr)
+        return 2
+    path = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "handy-paste-target")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(sys.argv[1])
+    if not handy_running():
+        subprocess.Popen(
+            ["handy", "--start-hidden"],
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
+        for _ in range(50):
+            if handy_running():
+                break
+            time.sleep(0.2)
+        time.sleep(1)
+    subprocess.run(["handy", "--toggle-transcription"], check=False)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
